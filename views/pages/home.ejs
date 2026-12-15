@@ -1,0 +1,115 @@
+<%- include('../partials/head') %>
+<%
+  const infoFor = p => {
+    const list = allSessions.filter(s => s.programId === p.id && s.state !== 'closed');
+    if (!list.length) return null;
+    const open = list.find(s => s.seats.left > 0) || list[0];
+    return { seats: open.seats, from: Math.min(...list.map(s => Number(s.price))) };
+  };
+  const nextTerm = terms.find(t => t.startDate >= h.today()) || terms[0];
+%>
+
+<section class="hero">
+  <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  <img src="/img/star.jpg" alt="" class="hero-star twinkle" aria-hidden="true">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="ribbon"><%= site.heroRibbon %></span>
+      <h1 class="hero-title" data-split><%= site.heroTitle %></h1>
+      <p class="hero-lead fade-in"><%= site.heroText %></p>
+      <div class="hero-buttons fade-in">
+        <a href="/classes" class="btn btn-primary btn-large">Book <%= nextTerm ? nextTerm.name : 'a class' %> <span class="arrow">→</span></a>
+        <a href="/term-dates" class="btn btn-outline btn-large">See term dates</a>
+      </div>
+      <ul class="trust-list fade-in">
+        <li>★ 5.0 Google reviews</li><li>Max 6 children</li><li>Native French teacher</li>
+      </ul>
+    </div>
+    <div class="hero-media">
+      <div class="hero-photo"><img src="/img/hero.jpg" alt="Toddlers playing on a colourful mat during a French class" width="640" height="480"></div>
+      <% if (nextTerm) { %><div class="hero-sticker sticker-left"><small>Next term starts</small><%= h.fmtDate(nextTerm.startDate) %></div><% } %>
+      <div class="hero-sticker sticker-right"><small>Bonjour!</small>Ages 6m – 6y</div>
+      <img src="/img/butterfly.jpg" alt="" class="hero-butterfly flutter" aria-hidden="true">
+    </div>
+  </div>
+  <svg class="cloud-edge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 80V40c60-30 120-30 180 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 120-30 180 0 40-20 120-20 160 0v40Z"/></svg>
+</section>
+
+<form class="find-bar" action="/classes" method="get" data-reveal>
+  <label class="find-field"><span>Location</span>
+    <select name="location"><option value="">All locations</option><% locations.forEach(l => { %><option value="<%= l.slug %>"><%= l.name %></option><% }) %></select></label>
+  <label class="find-field"><span>Class / age</span>
+    <select name="program"><option value="">All ages</option><% navPrograms.forEach(p => { %><option value="<%= p.slug %>"><%= p.name %> · <%= p.ageLabel %></option><% }) %></select></label>
+  <label class="find-field"><span>Day</span>
+    <select name="day"><option value="">Any day</option><% h.DAYS.slice(0,6).forEach(d => { %><option><%= d %></option><% }) %></select></label>
+  <label class="find-field"><span>Term</span>
+    <select name="term"><option value="">Any term</option><% terms.forEach(t => { %><option value="<%= t.id %>"><%= t.name %> <%= t.year %></option><% }) %></select></label>
+  <button class="btn btn-primary">Find classes</button>
+</form>
+
+<section class="section">
+  <img src="/img/star.jpg" alt="" class="deco deco-star twinkle" aria-hidden="true">
+  <div class="section-head" data-reveal><span class="eyebrow">Our classes</span><h2>French classes for every little age</h2></div>
+  <div class="class-grid">
+    <% programs.forEach(p => { %><%- include('../partials/class-card', { p, info: infoFor(p) }) %><% }) %>
+  </div>
+</section>
+
+<section class="section about-band">
+  <img src="/img/bear.jpg" alt="" class="deco deco-bear bob" aria-hidden="true">
+  <div class="split">
+    <div data-reveal>
+      <span class="eyebrow">About us</span>
+      <h2>Founder, teacher, mum and lover of all things French.</h2>
+      <p>I was born near Lyon in France and now live in Sydney with my little family. I came to Australia for one year to travel and learn English – that was over 12 years ago, and I’m still here!</p>
+      <p>French for Littles brings the songs, games and stories of my childhood to your little one, in small, warm groups where parents play too.</p>
+      <a href="/about" class="btn btn-outline">Read my story <span class="arrow">→</span></a>
+    </div>
+    <div class="blob-photo" data-reveal="right"><img src="/img/founder.jpg" alt="Founder of French for Littles with a child" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="section">
+  <img src="/img/rocket.jpg" alt="" class="deco deco-rocket fly" aria-hidden="true">
+  <div class="section-head" data-reveal><span class="eyebrow">Ongoing classes</span><h2>Take the first step for your little one’s French journey</h2></div>
+  <div data-reveal><%- include('../partials/session-table', { sessions }) %></div>
+  <p class="center"><a href="/classes" class="btn btn-outline">See full timetable <span class="arrow">→</span></a></p>
+</section>
+
+<section class="cta-band">
+  <img src="/img/rainbow.jpg" alt="" class="cta-rainbow sway" aria-hidden="true">
+  <img src="/img/butterfly.jpg" alt="" class="cta-butterfly flutter" aria-hidden="true">
+  <div class="cta-inner" data-reveal>
+    <% if (nextTerm) { %><span class="eyebrow"><%= nextTerm.name %> <%= nextTerm.year %> enrolments</span><% } %>
+    <h2><%= site.ctaTitle %></h2>
+    <p class="cta-places"><% locations.forEach((l,i) => { %><span><%= l.name %></span><% }) %></p>
+    <% if (nextTerm && nextTerm.closeDate) { %><div class="countdown" data-countdown="<%= nextTerm.closeDate %>"><small>Booking closes in</small><b>–</b></div><% } %>
+    <a href="/classes" class="btn btn-primary btn-large">Book now <span class="arrow">→</span></a>
+  </div>
+</section>
+
+<%- include('../partials/reviews') %>
+
+<section class="section contact-band">
+  <div class="split">
+    <form class="soft-form" action="/contact" method="post" data-reveal>
+      <div class="form-grid">
+        <label><span>Your name</span><input name="name" required autocomplete="name"></label>
+        <label><span>Phone</span><input name="phone" autocomplete="tel"></label>
+        <label class="full"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+        <label><span>Child’s name</span><input name="childName"></label>
+        <label><span>Child’s date of birth</span><input type="date" name="childDob"></label>
+        <label class="full"><span>Message</span><textarea name="message" rows="4"></textarea></label>
+      </div>
+      <button class="btn btn-primary btn-block">Send message</button>
+    </form>
+    <div data-reveal="right">
+      <span class="eyebrow">Or just say Bonjour!</span>
+      <h2>Unsure where to start? Talk to us and we’ll get you there.</h2>
+      <p>Why not try a class before signing up to the whole term? Send us a message 🙂</p>
+      <img src="/img/rainbow.jpg" alt="" class="contact-rainbow" aria-hidden="true">
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/foot') %>

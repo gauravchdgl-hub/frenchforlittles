@@ -1,0 +1,13 @@
+<%- include('shell-top') %>
+<h1>Welcome back!</h1>
+<p class="muted">Log in to book classes and manage your children.</p>
+<% if (typeof error !== 'undefined') { %><div class="form-error"><%= error %></div><% } %>
+<form action="/login" method="post" class="stack-form">
+  <input type="hidden" name="next" value="<%= next %>">
+  <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email" value="<%= typeof email !== 'undefined' ? email : '' %>"></label>
+  <label class="field"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="btn btn-primary btn-block">Log in</button>
+</form>
+<p class="auth-links"><a href="/forgot">Forgot password?</a> · <a href="/register<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Create an account</a></p>
+<%- include('firebase') %>
+<%- include('shell-bottom') %>

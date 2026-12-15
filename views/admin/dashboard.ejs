@@ -1,0 +1,35 @@
+<%- include('top') %>
+<div class="kpi-grid">
+  <div class="kpi"><small>Revenue this month</small><b><%= h.money(kpi.revenueMonth) %></b><span>All time <%= h.money(kpi.revenueAll) %></span></div>
+  <div class="kpi"><small>Active children<%= current ? ' · ' + current.name : '' %></small><b><%= kpi.activeChildren %></b><span><%= kpi.parents %> parents · +<%= kpi.newParents %> this week</span></div>
+  <div class="kpi"><small>Occupancy</small><b><%= kpi.occupancy %>%</b><span><%= current ? current.name + ' ' + current.year : 'No current term' %></span></div>
+  <div class="kpi"><small>Needs attention</small><b><%= kpi.pending + kpi.newEnquiries %></b><span><%= kpi.pending %> pending payments · <a href="/admin/enquiries"><%= kpi.newEnquiries %> new enquiries</a></span></div>
+</div>
+
+<div class="admin-cols">
+  <section class="card">
+    <div class="card-head"><h2>Class occupancy <%= current ? '· ' + current.name + ' ' + current.year : '' %></h2><a href="/admin/sessions/new" class="btn small">+ Schedule</a></div>
+    <% if (!sessions.length) { %><p class="muted">No schedules for this term yet.</p><% } %>
+    <% sessions.forEach(s => { const pct = s.seats.capacity ? Math.round(s.seats.taken / s.seats.capacity * 100) : 0; %>
+      <a class="occ-row" href="/admin/sessions/<%= s.id %>/roster">
+        <span><b><%= s.Program.name %></b> · <%= s.Location.name %> · <%= s.day %> <%= h.fmtTime(s.startTime) %></span>
+        <b><%= s.seats.taken %>/<%= s.seats.capacity %></b>
+        <span class="bar"><i class="<%= pct >= 100 ? 'full' : '' %>" style="width:<%= pct %>%"></i></span>
+      </a>
+    <% }) %>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Term pipeline</h2><a href="/admin/terms/new" class="btn small">+ Term</a></div>
+    <table class="table"><thead><tr><th>Term</th><th>Dates</th><th>Status</th></tr></thead><tbody>
+      <% terms.forEach(({ t, label, state }) => { %><tr><td><a href="/admin/terms/<%= t.id %>"><%= t.name %> <%= t.year %></a></td><td><%= h.fmtDate(t.startDate) %> – <%= h.fmtDate(t.endDate) %></td><td><span class="pill <%= { public: 'green', priority: 'blue', upcoming: 'orange', closed: 'red' }[state] %>"><%= label %></span><% if (state === 'priority') { %><small class="muted"> until <%= h.fmtDate(t.publicStart) %></small><% } %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Recent bookings</h2><a href="/admin/bookings" class="btn small light">All bookings</a></div>
+  <div class="table-wrap"><table class="table"><thead><tr><th>Parent</th><th>Child</th><th>Class</th><th>Term</th><th>Amount</th><th>Status</th><th>When</th></tr></thead><tbody>
+  <% recent.forEach(b => { %><tr><td><%= b.User.name %></td><td><%= b.Child.name %></td><td><%= b.Session.Program.name %> · <%= b.Session.Location.name %></td><td><%= b.Session.Term.name %></td><td><%= h.money(b.price) %></td><td><span class="pill <%= b.status === 'confirmed' ? 'green' : 'red' %>"><%= b.status %></span></td><td><%= h.fmtDate(b.updatedAt) %></td></tr><% }) %>
+  </tbody></table></div>
+</section>
+<%- include('bottom') %>

@@ -1,0 +1,39 @@
+<%- include('top') %>
+<% const ro = user.role !== 'admin'; %>
+<p><a href="/admin/<%= key %>" class="back">← <%= re.title %></a></p>
+<% if (typeof error !== 'undefined') { %><div class="toast error"><%= error %></div><% } %>
+<form class="card form-card" method="post" action="/admin/<%= key %><%= row.id ? '/' + row.id : '' %>">
+  <div class="form-grid">
+  <% re.fields.forEach(f => { const v = row[f.name]; %>
+    <label class="field <%= ['textarea'].includes(f.type) ? 'full' : '' %> <%= f.type === 'checkbox' ? 'check' : '' %>">
+      <% if (f.type === 'checkbox') { %>
+        <input type="checkbox" name="<%= f.name %>" <%= v === true || v === 'on' || v === 'true' ? 'checked' : '' %> <%= ro ? 'disabled' : '' %>> <span><%= f.label %></span>
+      <% } else { %>
+        <span><%= f.label %><%= f.required ? ' *' : '' %></span>
+        <% if (f.type === 'textarea') { %>
+          <textarea name="<%= f.name %>" rows="<%= f.rows || 3 %>" <%= ro ? 'readonly' : '' %>><%= v || '' %></textarea>
+        <% } else if (f.type === 'select' || f.type === 'ref') { const opts = f.type === 'ref' ? refs[f.name] : f.options; %>
+          <select name="<%= f.name %>" <%= f.required ? 'required' : '' %> <%= ro ? 'disabled' : '' %>>
+            <% if (f.type === 'ref') { %><option value="">Choose…</option><% } %>
+            <% opts.forEach(o => { %><option value="<%= o.value %>" <%= String(v) === String(o.value) ? 'selected' : '' %>><%= o.label %></option><% }) %>
+          </select>
+        <% } else { %>
+          <input type="<%= f.type || 'text' %>" name="<%= f.name %>" value="<%= v == null ? '' : v %>" <%= f.step ? 'step=' + f.step : '' %> <%= f.required ? 'required' : '' %> <%= ro ? 'readonly' : '' %>>
+        <% } %>
+      <% } %>
+      <% if (f.help) { %><small><%= f.help %></small><% } %>
+    </label>
+  <% }) %>
+  </div>
+  <% if (!ro) { %>
+  <div class="form-actions">
+    <button class="btn">Save</button>
+    <% if (row.id) { %>
+      <% if (['sessions','terms','programs'].includes(key)) { %><button class="btn light" name="_duplicate" value="1" formnovalidate>Duplicate</button><% } %>
+      <button class="btn danger" name="_delete" value="1" formnovalidate data-confirm="Delete this <%= re.single.toLowerCase() %>?">Delete</button>
+    <% } %>
+  </div>
+  <% } %>
+</form>
+<% if (key === 'sessions' && row.id) { %><p><a class="btn light" href="/admin/sessions/<%= row.id %>/roster">View roster</a> <a class="btn light" href="/admin/bookings?session=<%= row.id %>">Bookings for this class</a></p><% } %>
+<%- include('bottom') %>

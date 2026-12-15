@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<section class="coming-soon">
+  <img src="/img/rainbow.jpg" alt="" class="soon-rainbow sway" aria-hidden="true">
+  <img src="/img/butterfly.jpg" alt="" class="soon-butterfly flutter" aria-hidden="true">
+  <img src="/img/star.jpg" alt="" class="soon-star twinkle" aria-hidden="true">
+  <div class="soon-inner" data-reveal>
+    <span class="pill orange">Coming soon</span>
+    <h1>French for Littles Childcare</h1>
+    <p>A daily 30-minute French class in a caring, supervised setting – our team looks after your little one for the rest of the time. Be the first to know when enrolments open.</p>
+    <% if (query && query.joined) { %>
+      <div class="success-note">Merci! You’re on the list 🎉</div>
+    <% } else { %>
+    <form action="/contact" method="post" class="soon-form">
+      <input type="hidden" name="interest" value="childcare">
+      <input type="email" name="email" placeholder="Your email" required aria-label="Your email">
+      <button class="btn btn-primary">Join the interest list</button>
+    </form>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/foot') %>

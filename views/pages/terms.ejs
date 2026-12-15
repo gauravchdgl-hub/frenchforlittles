@@ -1,0 +1,31 @@
+<%- include('../partials/head') %>
+<%- include('../partials/page-banner', { heading: 'Term dates', sub: 'All term dates are published in advance. Current families get priority booking for the next term before it opens to everyone.', crumbs: [['Term Dates']] }) %>
+<section class="section">
+  <div class="term-list">
+    <% terms.forEach(({ t, state, label }, i) => { %>
+    <article class="term-card <%= ['mint','sky','butter','blush'][i % 4] %>" data-reveal>
+      <div class="term-name"><b><%= t.name %></b><span><%= t.year %></span></div>
+      <div class="term-dates"><b><%= h.fmtDate(t.startDate) %> – <%= h.fmtDate(t.endDate) %></b>
+        <small>
+          <% if (t.priorityStart) { %>Priority booking from <%= h.fmtDate(t.priorityStart) %> · <% } %>
+          <% if (t.publicStart) { %>Public booking from <%= h.fmtDate(t.publicStart) %><% } %>
+          <% if (t.closeDate) { %> · Closes <%= h.fmtDate(t.closeDate) %><% } %>
+        </small>
+        <% if (t.holidays) { %><small>No class: <%= t.holidays.split(',').map(d => h.fmtDate(d.trim())).join(', ') %></small><% } %>
+      </div>
+      <span class="pill <%= { public: 'green', priority: 'blue', upcoming: 'orange', closed: 'red' }[state] %>"><%= label %></span>
+      <% if (state === 'public' || state === 'priority') { %><a href="/classes?term=<%= t.id %>" class="btn btn-small btn-primary">Book</a><% } %>
+    </article>
+    <% }) %>
+  </div>
+  <div class="note-card" data-reveal>
+    <h3>How priority booking works</h3>
+    <ol class="steps-list">
+      <li>Families enrolled this term get an email when next term’s priority booking opens.</li>
+      <li>Log in to your account and re-enrol your child before the priority deadline.</li>
+      <li>After the deadline, any remaining places open to everyone.</li>
+      <li>Your place is confirmed as soon as payment is complete.</li>
+    </ol>
+  </div>
+</section>
+<%- include('../partials/foot') %>

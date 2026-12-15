@@ -1,0 +1,12 @@
+<section class="page-banner">
+  <div class="banner-inner">
+    <% if (typeof crumbs !== 'undefined') { %><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><% crumbs.forEach(c => { %> <span>›</span> <% if (c[1]) { %><a href="<%= c[1] %>"><%= c[0] %></a><% } else { %><span><%= c[0] %></span><% } }) %></nav><% } %>
+    <% if (typeof badge !== 'undefined' && badge) { %><span class="age-badge"><%= badge %></span><% } %>
+    <h1 data-split><%= heading %></h1>
+    <% if (typeof sub !== 'undefined' && sub) { %><p class="banner-text"><%= sub %></p><% } %>
+  </div>
+  <img src="/img/<%= typeof deco !== 'undefined' ? deco : 'rocket' %>.jpg" alt="" class="banner-deco float" aria-hidden="true">
+  <img src="/img/star.jpg" alt="" class="banner-star twinkle" aria-hidden="true">
+  <span class="cloud c1"></span><span class="cloud c2"></span>
+  <svg class="cloud-edge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 80V40c60-30 120-30 180 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 120-30 180 0 40-20 120-20 160 0v40Z"/></svg>
+</section>

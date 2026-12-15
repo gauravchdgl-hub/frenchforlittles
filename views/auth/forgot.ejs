@@ -1,0 +1,13 @@
+<%- include('shell-top') %>
+<h1>Forgot password?</h1>
+<% if (typeof done !== 'undefined') { %>
+  <div class="success-note">If an account exists for that email, a reset link is on its way.</div>
+<% } else { %>
+<p class="muted">Enter your email and we’ll send you a reset link.</p>
+<form action="/forgot" method="post" class="stack-form">
+  <label class="field"><span>Email</span><input type="email" name="email" required></label>
+  <button class="btn btn-primary btn-block">Send reset link</button>
+</form>
+<% } %>
+<p class="auth-links"><a href="/login">Back to login</a></p>
+<%- include('shell-bottom') %>

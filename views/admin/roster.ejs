@@ -1,0 +1,11 @@
+<%- include('top') %>
+<p><a href="/admin/sessions" class="back">← Schedules</a></p>
+<section class="card">
+  <div class="card-head"><div><h2><%= s.Program.name %> · <%= s.Location.name %></h2><p class="muted"><%= s.day %> <%= h.fmtTime(s.startTime) %>–<%= h.fmtTime(s.endTime) %> · <%= s.Term.name %> <%= s.Term.year %> (<%= h.fmtDate((s.startDate || s.Term.startDate)) %> – <%= h.fmtDate((s.endDate || s.Term.endDate)) %>) · <%= s.teacher || '' %></p></div>
+  <div><b><%= seats.taken %>/<%= seats.capacity %></b> seats · <button class="btn small light" onclick="print()">Print</button></div></div>
+  <table class="table"><thead><tr><th>#</th><th>Child</th><th>Age</th><th>Notes</th><th>Parent</th><th>Phone</th><th>Sibling</th></tr></thead><tbody>
+    <% rows.forEach((b, i) => { %><tr><td><%= i + 1 %></td><td><b><%= b.Child.name %></b></td><td><%= h.ageText(b.Child.dob) %></td><td><%= b.Child.notes || '' %></td><td><%= b.User.name %><br><small class="muted"><%= b.User.email %></small></td><td><%= b.User.phone || '' %></td><td><%= b.sibling || '' %></td></tr><% }) %>
+    <% if (!rows.length) { %><tr><td colspan="7" class="muted">No confirmed children yet.</td></tr><% } %>
+  </tbody></table>
+</section>
+<%- include('bottom') %>

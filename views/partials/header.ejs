@@ -1,0 +1,38 @@
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="/" class="site-logo" aria-label="<%= site.siteName %> home"><img src="/img/logo.jpg" alt="<%= site.siteName %>" width="64" height="64"></a>
+    <nav class="main-nav" id="mainNav" aria-label="Main">
+      <a href="/" class="nav-link <%= url === '/' ? 'active' : '' %>">Home</a>
+      <div class="nav-drop">
+        <a href="/classes" class="nav-link <%= url.startsWith('/classes') ? 'active' : '' %>">Classes <span class="caret">▾</span></a>
+        <div class="drop-menu">
+          <% navPrograms.forEach(p => { %><a href="/classes/<%= p.slug %>"><b><%= p.name %></b><small><%= p.ageLabel %></small></a><% }) %>
+          <a href="/classes"><b>Full timetable</b><small>All locations & terms</small></a>
+        </div>
+      </div>
+      <a href="/school-clubs" class="nav-link <%= url.startsWith('/school-clubs') ? 'active' : '' %>">School Clubs</a>
+      <a href="/term-dates" class="nav-link <%= url === '/term-dates' ? 'active' : '' %>">Term Dates</a>
+      <a href="/locations" class="nav-link <%= url.startsWith('/locations') ? 'active' : '' %>">Locations</a>
+      <a href="/childcare" class="nav-link <%= url === '/childcare' ? 'active' : '' %>">Childcare <span class="soon-tag">soon</span></a>
+      <a href="/about" class="nav-link <%= url === '/about' ? 'active' : '' %>">About</a>
+      <a href="/contact" class="nav-link <%= url === '/contact' ? 'active' : '' %>">Contact</a>
+      <div class="nav-mobile-actions">
+        <% if (user) { %><a href="<%= user.role === 'parent' ? '/account' : '/admin' %>" class="btn btn-outline">My account</a><% } else { %><a href="/login" class="btn btn-outline">Login</a><% } %>
+        <a href="/classes" class="btn btn-primary">Book a class</a>
+      </div>
+    </nav>
+    <div class="header-actions">
+      <% if (user) { %>
+        <a href="<%= user.role === 'parent' ? '/account' : '/admin' %>" class="header-link">Hi, <%= user.name.split(' ')[0] %></a>
+      <% } else { %>
+        <a href="/login" class="header-link">Login</a>
+      <% } %>
+      <a href="/classes" class="btn btn-primary btn-small header-book">Book a class</a>
+      <a href="/cart" class="cart-link" aria-label="Cart">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.4 2H21l-2.2 8.2a2 2 0 0 1-1.9 1.5H8.3a2 2 0 0 1-2-1.6L3.6 2H1V0h4l.2 1Z" transform="translate(0 1)"/></svg>
+        <% if (cartCount) { %><span class="cart-count"><%= cartCount %></span><% } %>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>

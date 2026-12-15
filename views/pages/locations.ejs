@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<% if (location) { %>
+  <%- include('../partials/page-banner', { heading: 'French classes in ' + location.name, sub: location.intro, crumbs: [['Locations','/locations'],[location.name]], deco: 'bear' }) %>
+  <section class="section">
+    <div class="location-info" data-reveal>
+      <div><span class="eyebrow">Venue</span><h2><%= location.name %></h2><p><%= location.address %></p>
+      <% if (location.mapUrl) { %><a href="<%= location.mapUrl %>" class="btn btn-outline" target="_blank" rel="noopener">Open in Google Maps</a><% } %></div>
+      <div class="chip-row"><% locations.forEach(l => { %><a class="chip <%= l.id === location.id ? 'active' : '' %>" href="/locations/<%= l.slug %>"><%= l.name %></a><% }) %></div>
+    </div>
+    <div class="section-head left"><span class="eyebrow">Timetable</span><h2>Classes at <%= location.name %></h2></div>
+    <%- include('../partials/session-table', { sessions }) %>
+  </section>
+<% } else { %>
+  <%- include('../partials/page-banner', { heading: 'Our locations', sub: 'Small, friendly venues across Sydney’s inner east – and online.', crumbs: [['Locations']], deco: 'bear' }) %>
+  <section class="section">
+    <div class="location-grid">
+      <% locations.forEach((l, i) => { %>
+        <a href="/locations/<%= l.slug %>" class="location-card <%= ['blush','butter','sky','lilac','mint'][i % 5] %>" data-reveal>
+          <span class="pin">📍</span><h3><%= l.name %></h3><p><%= l.address %></p><span class="link-text">See classes →</span>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
+<%- include('../partials/foot') %>

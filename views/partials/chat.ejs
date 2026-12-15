@@ -1,0 +1,12 @@
+<% if (site.chatEnabled === 'true' && !url.startsWith('/admin')) { %>
+<div class="chat-widget" id="chatWidget">
+  <button class="chat-launcher" id="chatOpen" aria-label="Chat with us"><img src="/img/bear.jpg" alt=""><span class="chat-dot"></span></button>
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Chat" hidden>
+    <div class="chat-head"><img src="/img/logo.jpg" alt=""><div><b><%= site.siteName %></b><small>Usually replies instantly</small></div><button id="chatClose" aria-label="Close chat">×</button></div>
+    <div class="chat-body" id="chatBody"><div class="msg bot"><%= site.chatWelcome %></div>
+      <div class="chat-quick"><button>Prices</button><button>Term dates</button><button>Ages</button><button>Locations</button><button>How to book</button></div>
+    </div>
+    <form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Type your question…" autocomplete="off" maxlength="500"><button aria-label="Send">➤</button></form>
+  </div>
+</div>
+<% } %>

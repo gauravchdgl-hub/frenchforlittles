@@ -1,0 +1,37 @@
+<%- include('top') %>
+<form class="card form-card" method="post" action="/admin/settings">
+  <h2>Services</h2>
+  <label class="switch-row"><input type="checkbox" name="childcareActive" <%= s.childcareActive === 'true' ? 'checked' : '' %>><span class="switch"></span><span><b>Childcare Centre bookings</b><small>Off = “Coming soon” page only. On = childcare classes become bookable.</small></span></label>
+  <div class="form-grid">
+    <label class="field"><span>Max children in in-person classes</span><input type="number" name="maxInPerson" value="<%= s.maxInPerson %>"></label>
+    <label class="field"><span>Cart seat hold (minutes)</span><input type="number" name="holdMinutes" value="<%= s.holdMinutes %>"></label>
+  </div>
+  <h2>Business details</h2>
+  <div class="form-grid">
+    <label class="field"><span>Business name</span><input name="siteName" value="<%= s.siteName %>"></label>
+    <label class="field"><span>Email (enquiries go here)</span><input name="email" value="<%= s.email %>"></label>
+    <label class="field"><span>Phone</span><input name="phone" value="<%= s.phone %>"></label>
+    <label class="field"><span>Google reviews link</span><input name="googleReviewsUrl" value="<%= s.googleReviewsUrl %>"></label>
+    <label class="field"><span>Facebook</span><input name="facebook" value="<%= s.facebook %>"></label>
+    <label class="field"><span>Instagram</span><input name="instagram" value="<%= s.instagram %>"></label>
+    <label class="field"><span>YouTube</span><input name="youtube" value="<%= s.youtube %>"></label>
+    <label class="field"><span>WhatsApp number (chat hand-over)</span><input name="whatsapp" value="<%= s.whatsapp %>" placeholder="+61 452 106 316"></label>
+  </div>
+  <h2>Chatbot</h2>
+  <label class="switch-row"><input type="checkbox" name="chatEnabled" <%= s.chatEnabled === 'true' ? 'checked' : '' %>><span class="switch"></span><span><b>Show chat on website</b><small>Answers from Chatbot FAQs + live prices, term dates and locations.</small></span></label>
+  <div class="form-grid"><label class="field full"><span>Welcome message</span><input name="chatWelcome" value="<%= s.chatWelcome %>"></label></div>
+  <h2>Homepage text</h2>
+  <div class="form-grid">
+    <label class="field"><span>Hero ribbon</span><input name="heroRibbon" value="<%= s.heroRibbon %>"></label>
+    <label class="field"><span>Hero title</span><input name="heroTitle" value="<%= s.heroTitle %>"></label>
+    <label class="field full"><span>Hero text</span><textarea name="heroText" rows="3"><%= s.heroText %></textarea></label>
+    <label class="field full"><span>Booking banner title</span><input name="ctaTitle" value="<%= s.ctaTitle %>"></label>
+  </div>
+  <h2>Payments</h2>
+  <% gateways.forEach(g => { %><p><span class="pill green"><%= g.logo %></span> <%= g.label %></p><% }) %>
+  <p class="muted">Keys are set in the <code>.env</code> file (STRIPE_*, PAYPAL_*). Stripe webhook URL: <code><%= appUrl %>/webhooks/stripe</code></p>
+  <h2>Firebase login</h2>
+  <p class="muted"><%= firebaseOn ? 'Connected – Google and mobile OTP login are shown on the login page.' : 'Not connected – add FIREBASE_* values in .env.' %></p>
+  <div class="form-actions"><button class="btn">Save settings</button></div>
+</form>
+<%- include('bottom') %>

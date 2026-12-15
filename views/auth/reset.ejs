@@ -1,0 +1,8 @@
+<%- include('shell-top') %>
+<h1>Choose a new password</h1>
+<% if (typeof error !== 'undefined') { %><div class="form-error"><%= error %></div><% } %>
+<form action="/reset/<%= token %>" method="post" class="stack-form">
+  <label class="field"><span>New password</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <button class="btn btn-primary btn-block">Save password</button>
+</form>
+<%- include('shell-bottom') %>

@@ -1,0 +1,41 @@
+<% if (firebaseConfig) { %>
+<div class="social-login">
+  <div class="or-line"><span>or</span></div>
+  <button type="button" class="btn btn-outline btn-block" id="googleLogin"><span class="g-mark">G</span> Continue with Google</button>
+  <button type="button" class="btn btn-outline btn-block" id="phoneLoginOpen">📱 Login with mobile number</button>
+  <div class="phone-login" id="phoneBox" hidden>
+    <label class="field"><span>Mobile number</span><input id="phoneNumber" type="tel" placeholder="+61 4xx xxx xxx" autocomplete="tel"></label>
+    <div id="recaptchaBox"></div>
+    <button type="button" class="btn btn-primary btn-block" id="sendCode">Send code</button>
+    <label class="field" id="codeField" hidden><span>6-digit code</span><input id="smsCode" inputmode="numeric" maxlength="6"></label>
+    <button type="button" class="btn btn-primary btn-block" id="verifyCode" hidden>Verify & log in</button>
+  </div>
+  <p class="form-error" id="fbError" hidden></p>
+</div>
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, signInWithPopup, RecaptchaVerifier, signInWithPhoneNumber } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+  const auth = getAuth(initializeApp(<%- JSON.stringify(firebaseConfig) %>));
+  const next = <%- JSON.stringify(typeof next !== 'undefined' ? next : '') %>;
+  const err = document.getElementById('fbError');
+  const show = m => { err.textContent = m; err.hidden = false; };
+  async function finish(cred) {
+    const idToken = await cred.user.getIdToken();
+    const r = await fetch('/auth/firebase', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken, next }) });
+    const j = await r.json();
+    if (!r.ok) return show(j.error || 'Login failed');
+    location.href = j.next;
+  }
+  document.getElementById('googleLogin').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).then(finish).catch(e => show(e.message));
+  document.getElementById('phoneLoginOpen').onclick = () => { document.getElementById('phoneBox').hidden = false; };
+  let verifier, confirmation;
+  document.getElementById('sendCode').onclick = async () => {
+    try {
+      verifier = verifier || new RecaptchaVerifier(auth, 'recaptchaBox', { size: 'invisible' });
+      confirmation = await signInWithPhoneNumber(auth, document.getElementById('phoneNumber').value.replace(/\s/g, ''), verifier);
+      document.getElementById('codeField').hidden = false; document.getElementById('verifyCode').hidden = false;
+    } catch (e) { show(e.message); }
+  };
+  document.getElementById('verifyCode').onclick = () => confirmation.confirm(document.getElementById('smsCode').value).then(finish).catch(e => show(e.message));
+</script>
+<% } %>

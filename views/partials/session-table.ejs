@@ -1,0 +1,22 @@
+<% if (!sessions.length) { %>
+  <div class="empty-box"><img src="/img/bear.jpg" alt="" width="90"><p>No classes match right now. Try another location or <a href="/contact">ask us</a> – we can add you to the waitlist.</p></div>
+<% } else { %>
+<div class="table-wrap">
+<table class="session-table">
+  <thead><tr><th>Class</th><th>Location</th><th>Day & time</th><th>Term</th><th>Price</th><th>Seats</th><th></th></tr></thead>
+  <tbody>
+  <% sessions.forEach(s => { %>
+    <tr>
+      <td data-label="Class"><a href="/classes/<%= s.Program.slug %>"><b><%= s.title || s.Program.name %></b></a><small><%= s.Program.ageLabel %></small></td>
+      <td data-label="Location"><%= s.Location.name %></td>
+      <td data-label="Day & time"><b><%= s.day %></b><small><%= h.fmtTime(s.startTime) %> – <%= h.fmtTime(s.endTime) %></small></td>
+      <td data-label="Term"><%= s.Term.name %> <%= s.Term.year %><small><%= h.fmtDate((s.startDate || s.Term.startDate)) %> – <%= h.fmtDate((s.endDate || s.Term.endDate)) %> · <%= s.weeks %> weeks</small></td>
+      <td data-label="Price"><b><%= h.money(s.price) %></b></td>
+      <td data-label="Seats"><%- include('seat-pill', { s }) %></td>
+      <td><a class="btn btn-small <%= s.seats.left && s.state !== 'upcoming' ? 'btn-primary' : 'btn-outline' %>" href="/classes/<%= s.Program.slug %>?session=<%= s.id %>#book"><%= s.seats.left ? 'Book' : 'Waitlist' %></a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>

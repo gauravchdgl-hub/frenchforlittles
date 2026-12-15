@@ -1,0 +1,36 @@
+<%- include('top') %>
+<%
+  const get = (row, path) => path === 'seats' ? row.seatsText : path.split('.').reduce((o, k) => (o == null ? o : o[k]), row);
+  const show = (v, col) => {
+    if (v === true) return '<span class="pill green">Yes</span>';
+    if (v === false) return '<span class="pill red">No</span>';
+    if (v == null || v === '') return '<span class="muted">–</span>';
+    if (v instanceof Date) return h.fmtDate(v);
+    if (col === 'price') return h.money(v);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return h.fmtDate(v);
+    if (/^\d{2}:\d{2}/.test(v) && col.toLowerCase().includes('time')) return h.fmtTime(v);
+    return String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  };
+  const label = c => ({ seats: 'Seats', 'Program.name': 'Class', 'Location.name': 'Location', 'Term.name': 'Term', 'User.name': 'Parent', 'User.email': 'Email', createdAt: 'Date' }[c] || (re.fields.find(f => f.name === c) || {}).label || c);
+%>
+<div class="toolbar">
+  <form method="get" class="search"><input name="q" value="<%= q %>" placeholder="Search <%= re.title.toLowerCase() %>…"><button class="btn small light">Search</button></form>
+  <% if (!re.readOnly && !re.noCreate && user.role === 'admin') { %><a href="/admin/<%= key %>/new" class="btn">+ New <%= re.single.toLowerCase() %></a><% } %>
+</div>
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><% re.columns.forEach(c => { %><th><%= label(c) %></th><% }) %><th></th></tr></thead>
+    <tbody>
+      <% if (!rows.length) { %><tr><td colspan="<%= re.columns.length + 1 %>" class="muted">Nothing here yet.</td></tr><% } %>
+      <% rows.forEach(row => { %><tr>
+        <% re.columns.forEach(c => { %><td><%- show(get(row, c), c) %></td><% }) %>
+        <td class="actions">
+          <% if (key === 'sessions') { %><a href="/admin/sessions/<%= row.id %>/roster">Roster</a><% } %>
+          <% if (!re.readOnly) { %><a href="/admin/<%= key %>/<%= row.id %>"><%= user.role === 'admin' ? 'Edit' : 'View' %></a><% } %>
+        </td>
+      </tr><% }) %>
+    </tbody>
+  </table></div>
+</section>
+<p class="muted"><%= rows.length %> record<%= rows.length === 1 ? '' : 's' %></p>
+<%- include('bottom') %>

@@ -1,0 +1,4 @@
+<% if (s.state === 'upcoming') { %><span class="pill blue"><%= s.stateLabel %></span>
+<% } else if (!s.seats.left) { %><span class="pill red">Full</span>
+<% } else if (s.seats.left <= 2) { %><span class="pill orange">Only <%= s.seats.left %> left</span>
+<% } else { %><span class="pill green"><%= s.seats.left %> seats left</span><% } %>

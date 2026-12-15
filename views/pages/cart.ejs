@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+<section class="section narrow-top">
+  <div class="checkout-steps"><span class="chip active">1 Cart & details</span><span class="line"></span><span class="chip">2 Payment</span><span class="line"></span><span class="chip">3 Confirmed</span></div>
+  <% if (cancelled) { %><div class="toast error static">Payment was cancelled. Your seats are still held for a few minutes.</div><% } %>
+  <% if (!items.length) { %>
+    <div class="empty-box big"><img src="/img/bear.jpg" alt="" width="120"><h2>Your cart is empty</h2><p>Find a class for your little one.</p><a href="/classes" class="btn btn-primary">See classes</a></div>
+  <% } else { %>
+  <div class="cart-layout">
+    <div class="cart-items">
+      <% items.forEach(b => { const s = b.Session; %>
+      <article class="cart-item" data-reveal>
+        <img src="<%= s.Program.image || '/img/toddler.jpg' %>" alt="">
+        <div class="cart-text">
+          <h3><%= s.Program.name %> · <%= s.Term.name %></h3>
+          <p><b><%= b.Child.name %></b> · <%= s.Location.name %> · <%= s.day %> <%= h.fmtTime(s.startTime) %> · <%= s.weeks %> weeks</p>
+          <p class="muted"><%= h.fmtDate((s.startDate || s.Term.startDate)) %> – <%= h.fmtDate((s.endDate || s.Term.endDate)) %><% if (b.sibling) { %> · Free sibling: <%= b.sibling %><% } %></p>
+          <span class="pill green hold-timer" data-until="<%= new Date(b.holdUntil).toISOString() %>">Seat held</span>
+        </div>
+        <div class="cart-price"><b><%= h.money(b.price) %></b>
+          <form action="/cart/<%= b.id %>/remove" method="post"><button class="link-button">Remove</button></form></div>
+      </article>
+      <% }) %>
+      <a href="/classes" class="tiny-link">+ Add another class</a>
+      <form class="billing-box" id="checkoutForm" action="/checkout" method="post" data-reveal>
+        <h2>Billing details</h2>
+        <% const v = k => billing[k] || (k === 'parentName' ? user.name : k === 'email' ? user.email : k === 'phone' ? (user.phone || '') : k === 'country' ? 'Australia' : ''); %>
+        <% const kids = [...new Map(items.map(i => [i.Child.id, i.Child])).values()]; %>
+        <div class="form-grid">
+          <label class="field"><span>Parent/Carer name *</span><input name="parentName" required value="<%= v('parentName') %>" autocomplete="name"></label>
+          <label class="field"><span>Relationship *</span><select name="relationship" required><option value="">Choose…</option><% ['Mother','Father','Guardian','Grandparent','Carer','Other'].forEach(o => { %><option <%= v('relationship') === o ? 'selected' : '' %>><%= o %></option><% }) %></select></label>
+          <label class="field"><span>Child's full name *</span><input name="childName" required value="<%= billing.childName || kids.map(k => k.name).join(', ') %>"></label>
+          <label class="field"><span>Date of birth of the child *</span><input name="childDob" required value="<%= billing.childDob || kids.map(k => k.dob).join(', ') %>" placeholder="YYYY-MM-DD"></label>
+          <label class="field"><span>Email address *</span><input type="email" name="email" required value="<%= v('email') %>" autocomplete="email"></label>
+          <label class="field"><span>Phone *</span><input name="phone" required value="<%= v('phone') %>" autocomplete="tel"></label>
+          <label class="field"><span>Suburb</span><input name="suburb" value="<%= v('suburb') %>" autocomplete="address-level2"></label>
+          <label class="field"><span>State</span><select name="state"><option value="">Choose…</option><% ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'].forEach(o => { %><option <%= v('state') === o ? 'selected' : '' %>><%= o %></option><% }) %></select></label>
+          <label class="field"><span>Country / Region *</span><select name="country" required><% ['Australia','New Zealand','France','United Kingdom','India','Other'].forEach(o => { %><option <%= v('country') === o ? 'selected' : '' %>><%= o %></option><% }) %></select></label>
+          <label class="field"><span>Postcode</span><input name="postcode" value="<%= v('postcode') %>" autocomplete="postal-code" inputmode="numeric"></label>
+          <label class="field full"><span>How did you hear about us? *</span><select name="heardFrom" required><option value="">Choose…</option><% ['Google','Facebook','Instagram','Friend or family','School','Flyer / poster','City of Sydney – What’s On','MumSphere','Other'].forEach(o => { %><option <%= v('heardFrom') === o ? 'selected' : '' %>><%= o %></option><% }) %></select></label>
+          <label class="field full"><span>Additional information</span><textarea name="notes" rows="3" placeholder="ONLINE CLASSES: provide dates when booking for individual classes. (optional)"><%= v('notes') %></textarea></label>
+        </div>
+      </form>
+    </div>
+    <aside class="summary-box">
+      <h3>Your order</h3>
+      <% items.forEach(b => { const s = b.Session; %>
+        <div class="order-line">
+          <div class="order-top"><b><%= s.title || (s.Term.name + ' (' + s.Program.name + ') ' + s.day + ' ' + s.Location.name) %> × 1</b><span><%= h.money(b.price) %></span></div>
+          <dl class="order-meta">
+            <dt>Child:</dt><dd><%= b.Child.name %></dd>
+            <dt>Kids Age:</dt><dd><%= s.Program.ageLabel %></dd>
+            <dt>Timing:</dt><dd><%= h.fmtTime(s.startTime) %> – <%= h.fmtTime(s.endTime) %></dd>
+            <dt>Session Start Date:</dt><dd><%= h.fmtDate(s.startDate || s.Term.startDate) %></dd>
+            <dt>Session End Date:</dt><dd><%= h.fmtDate(s.endDate || s.Term.endDate) %></dd>
+            <dt>Location:</dt><dd><%= s.Location.name %></dd>
+          </dl>
+        </div>
+      <% }) %>
+      <div class="summary-row"><span>Subtotal</span><span><%= h.money(total) %></span></div>
+      <div class="summary-row muted"><span>GST included</span><span><%= h.money(total / 11) %></span></div>
+      <div class="summary-total"><span>Total (AUD)</span><b><%= h.money(total) %></b></div>
+      <div class="pay-methods">
+        <% gateways.forEach((g, i) => { %>
+          <label class="pay-option"><input type="radio" name="gateway" value="<%= g.id %>" form="checkoutForm" <%= i === 0 ? 'checked' : '' %>><span class="pay-logo <%= g.id %>"><%= g.logo %></span><span><%= g.label %></span></label>
+        <% }) %>
+      </div>
+      <button class="btn btn-primary btn-block btn-large" form="checkoutForm">Place order · <%= h.money(total) %> 🔒</button>
+      <p class="tiny">Seats are re-checked before payment and confirmed only after a successful payment.</p>
+    </aside>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/foot') %>

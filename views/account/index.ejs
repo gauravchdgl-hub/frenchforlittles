@@ -1,0 +1,132 @@
+<%- include('../partials/head', { bodyClass: 'dash-page' }) %>
+<%
+  const confirmed = bookings.filter(b => b.status === 'confirmed');
+  const current = confirmed.filter(b => b.Session.Term.endDate >= h.today());
+  const past = confirmed.filter(b => b.Session.Term.endDate < h.today());
+  const weekOf = s => { const st = new Date((s.startDate || s.Term.startDate)), now = new Date(); if (now < st) return 0; return Math.min(s.weeks, Math.floor((now - st) / 6048e5) + 1); };
+  const tabs = [['overview','🏠','Overview'],['children','👶','My children'],['classes','📅','My classes'],['payments','💳','Payments'],['profile','⚙️','Profile']];
+%>
+<section class="dash">
+  <aside class="dash-side">
+    <div class="dash-user"><img src="/img/logo.jpg" alt=""><b><%= user.name %></b><small><%= user.email %></small></div>
+    <nav class="dash-nav">
+      <% tabs.forEach(t => { %><a href="?tab=<%= t[0] %>" data-tab="<%= t[0] %>" class="<%= tab === t[0] ? 'active' : '' %>"><span><%= t[1] %></span><%= t[2] %></a><% }) %>
+      <a href="/cart"><span>🛒</span>Cart<% if (cartCount) { %> <em class="count"><%= cartCount %></em><% } %></a>
+      <a href="/logout"><span>↩</span>Logout</a>
+    </nav>
+  </aside>
+
+  <div class="dash-main">
+    <% if (!user.verified) { %><div class="toast info static">Please confirm your email – check your inbox for the link.</div><% } %>
+
+    <!-- overview -->
+    <div class="dash-panel <%= tab === 'overview' ? 'show' : '' %>" id="tab-overview">
+      <div class="welcome-card">
+        <div>
+          <h1>Bonjour <%= user.name.split(' ')[0] %>! 👋</h1>
+          <% const pri = offers.find(o => o.state === 'priority' && o.returning); %>
+          <% if (pri) { %><p><b><%= pri.term.name %></b> priority booking is open for your family until <b><%= h.fmtDate(pri.term.publicStart) %></b>.</p>
+          <% } else if (offers.length) { %><p>Bookings are open for <b><%= offers[0].term.name %> <%= offers[0].term.year %></b>.</p>
+          <% } else { %><p>Here’s everything about your little learners.</p><% } %>
+        </div>
+        <% if (offers.length) { %><a href="/classes?term=<%= offers[0].term.id %>" class="btn btn-primary"><%= pri ? 'Re-enrol now' : 'Book a class' %></a><% } %>
+        <img src="/img/bear.jpg" alt="" class="welcome-bear wave-bear">
+      </div>
+
+      <div class="kid-grid">
+        <% if (!children.length) { %>
+          <div class="empty-box"><p>Add your first child to start booking.</p><a href="?tab=children" data-tab="children" class="btn btn-primary">Add a child</a></div>
+        <% } %>
+        <% children.forEach((c, i) => { const cb = current.filter(b => b.childId === c.id); %>
+          <div class="kid-card <%= ['butter','sky','blush','lilac'][i % 4] %>">
+            <h3><%= c.name %> <small><%= h.ageText(c.dob) %></small></h3>
+            <% if (!cb.length) { %><p class="muted">Not enrolled in a current term.</p><a class="tiny-link" href="/classes">Find a class →</a><% } %>
+            <% cb.forEach(b => { const s = b.Session, w = weekOf(s); %>
+              <div class="kid-class">
+                <b><%= s.Program.name %></b>
+                <span><%= s.Location.name %> · <%= s.day %> <%= h.fmtTime(s.startTime) %></span>
+                <span class="muted"><%= s.Term.name %> · <%= w ? 'Week ' + w + ' of ' + s.weeks : 'Starts ' + h.fmtDate((s.startDate || s.Term.startDate)) %></span>
+                <div class="progress"><i style="width:<%= Math.round((w / s.weeks) * 100) %>%"></i></div>
+              </div>
+            <% }) %>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="dash-card">
+        <h3>Upcoming classes</h3>
+        <% if (!current.length) { %><p class="muted">No upcoming classes yet.</p><% } else { %>
+        <div class="table-wrap"><table class="plain-table"><thead><tr><th>Child</th><th>Class</th><th>Where & when</th><th>Term</th></tr></thead><tbody>
+          <% current.forEach(b => { const s = b.Session; %><tr><td><%= b.Child.name %></td><td><%= s.Program.name %></td><td><%= s.Location.name %> · <%= s.day %> <%= h.fmtTime(s.startTime) %></td><td><%= s.Term.name %> · <%= h.fmtDate((s.startDate || s.Term.startDate)) %> – <%= h.fmtDate((s.endDate || s.Term.endDate)) %><% if (s.Term.holidays) { %><br><small class="muted">No class: <%= s.Term.holidays %></small><% } %></td></tr><% }) %>
+        </tbody></table></div><% } %>
+      </div>
+    </div>
+
+    <!-- children -->
+    <div class="dash-panel <%= tab === 'children' ? 'show' : '' %>" id="tab-children">
+      <h2>My children</h2>
+      <div class="kid-grid">
+        <% children.forEach((c, i) => { %>
+          <form class="kid-card <%= ['butter','sky','blush','lilac'][i % 4] %>" action="/account/children/<%= c.id %>" method="post">
+            <label class="field"><span>Name</span><input name="name" value="<%= c.name %>" required></label>
+            <label class="field"><span>Date of birth</span><input type="date" name="dob" value="<%= c.dob %>" required></label>
+            <label class="field"><span>Allergies / notes</span><input name="notes" value="<%= c.notes || '' %>"></label>
+            <div class="row-actions"><button class="btn btn-small btn-primary">Save</button><button class="link-button" name="remove" value="1" data-confirm="Remove <%= c.name %>?">Remove</button></div>
+          </form>
+        <% }) %>
+        <form class="kid-card add-card" action="/account/children" method="post">
+          <h3>+ Add a child</h3>
+          <label class="field"><span>Name</span><input name="name" required></label>
+          <label class="field"><span>Date of birth</span><input type="date" name="dob" required></label>
+          <label class="field"><span>Allergies / notes</span><input name="notes"></label>
+          <button class="btn btn-primary btn-small">Add child</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- classes -->
+    <div class="dash-panel <%= tab === 'classes' ? 'show' : '' %>" id="tab-classes">
+      <h2>My classes</h2>
+      <% if (offers.length) { %>
+        <div class="offer-row"><% offers.forEach(o => { %>
+          <a class="offer-card" href="/classes?term=<%= o.term.id %>"><span class="pill <%= o.state === 'priority' ? 'blue' : 'green' %>"><%= o.label %></span><b><%= o.term.name %> <%= o.term.year %></b><small><%= h.fmtDate(o.term.startDate) %> – <%= h.fmtDate(o.term.endDate) %></small><span class="link-text">Book now →</span></a>
+        <% }) %></div>
+      <% } %>
+      <div class="dash-card">
+        <h3>Current & upcoming</h3>
+        <% if (!current.length) { %><p class="muted">No bookings yet. <a href="/classes">Find a class</a>.</p><% } else { %>
+        <div class="table-wrap"><table class="plain-table"><thead><tr><th>Child</th><th>Class</th><th>Location</th><th>Day</th><th>Term</th><th>Price</th></tr></thead><tbody>
+        <% current.forEach(b => { const s = b.Session; %><tr><td><%= b.Child.name %></td><td><%= s.Program.name %></td><td><%= s.Location.name %><% if (s.Location.address) { %><br><small class="muted"><%= s.Location.address %></small><% } %></td><td><%= s.day %> <%= h.fmtTime(s.startTime) %></td><td><%= s.Term.name %> <%= s.Term.year %></td><td><%= h.money(b.price) %></td></tr><% }) %>
+        </tbody></table></div><% } %>
+      </div>
+      <% if (past.length) { %>
+      <div class="dash-card"><h3>Past classes</h3><div class="table-wrap"><table class="plain-table"><tbody>
+        <% past.forEach(b => { const s = b.Session; %><tr><td><%= b.Child.name %></td><td><%= s.Program.name %></td><td><%= s.Location.name %></td><td><%= s.Term.name %> <%= s.Term.year %></td></tr><% }) %>
+      </tbody></table></div></div><% } %>
+    </div>
+
+    <!-- payments -->
+    <div class="dash-panel <%= tab === 'payments' ? 'show' : '' %>" id="tab-payments">
+      <h2>Payments & receipts</h2>
+      <div class="dash-card">
+        <% if (!orders.length) { %><p class="muted">No payments yet.</p><% } else { %>
+        <div class="table-wrap"><table class="plain-table"><thead><tr><th>Ref</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
+          <% orders.forEach(o => { %><tr><td><b><%= o.ref %></b></td><td><%= h.fmtDate(o.createdAt) %></td><td><%= h.money(o.total) %></td><td><span class="pill <%= { paid: 'green', refunded: 'blue', failed: 'red' }[o.status] || 'orange' %>"><%= o.status %></span></td><td><a href="/account/orders/<%= o.ref %>" target="_blank">Receipt</a></td></tr><% }) %>
+        </tbody></table></div><% } %>
+      </div>
+    </div>
+
+    <!-- profile -->
+    <div class="dash-panel <%= tab === 'profile' ? 'show' : '' %>" id="tab-profile">
+      <h2>Profile</h2>
+      <form class="dash-card stack-form narrow" action="/account/profile" method="post">
+        <label class="field"><span>Name</span><input name="name" value="<%= user.name %>" required></label>
+        <label class="field"><span>Email</span><input value="<%= user.email %>" disabled></label>
+        <label class="field"><span>Mobile</span><input name="phone" value="<%= user.phone || '' %>"></label>
+        <label class="field"><span>New password (leave empty to keep)</span><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+        <button class="btn btn-primary">Save profile</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/foot') %>

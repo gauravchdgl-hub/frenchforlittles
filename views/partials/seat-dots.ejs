@@ -1,0 +1,1 @@
+<span class="seat-dots" aria-label="<%= seats.taken %> of <%= seats.capacity %> seats taken"><% for (let i = 0; i < Math.min(seats.capacity, 12); i++) { %><i class="seat-dot <%= i < seats.taken ? 'taken' : '' %>" style="transition-delay:<%= i * 70 %>ms"></i><% } %></span>

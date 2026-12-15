@@ -1,0 +1,38 @@
+<footer class="site-footer">
+  <svg class="cloud-edge top" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#bcd5e8" d="M0 80V40c60-30 120-30 180 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 120-30 180 0 40-20 120-20 160 0v40Z"/></svg>
+  <img src="/img/bear.jpg" alt="" class="footer-bear float-slow" aria-hidden="true">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="/img/logo.jpg" alt="<%= site.siteName %>" width="80" height="80">
+      <p>Play-based French for babies, toddlers and little learners in Sydney – with parents, online and in schools.</p>
+      <div class="social">
+        <a href="<%= site.facebook %>" target="_blank" rel="noopener" aria-label="Facebook">f</a>
+        <a href="<%= site.instagram %>" target="_blank" rel="noopener" aria-label="Instagram">ig</a>
+        <a href="<%= site.youtube %>" target="_blank" rel="noopener" aria-label="YouTube">▶</a>
+      </div>
+    </div>
+    <div>
+      <h4>Classes</h4>
+      <% navPrograms.forEach(p => { %><a href="/classes/<%= p.slug %>"><%= p.name %></a><% }) %>
+      <a href="/school-clubs">School Clubs</a>
+    </div>
+    <div>
+      <h4>Info</h4>
+      <a href="/term-dates">Term Dates</a>
+      <a href="/locations">Locations</a>
+      <a href="/about">About</a>
+      <a href="/childcare">Childcare (soon)</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <div>
+      <h4>Contact us</h4>
+      <a href="mailto:<%= site.email %>"><%= site.email %></a>
+      <a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%= site.phone %></a>
+      <a href="/login">Parent login</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <%= new Date().getFullYear() %> <%= site.siteName %>. All rights reserved.</span>
+    <span>Bonjour from Sydney 🇫🇷</span>
+  </div>
+</footer>

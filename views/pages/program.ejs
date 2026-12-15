@@ -1,0 +1,110 @@
+<%- include('../partials/head') %>
+<%
+  const locs = [...new Map(sessions.map(s => [s.Location.id, s.Location])).values()];
+  const terms = [...new Map(sessions.map(s => [s.Term.id, s])).values()];
+  const pre = Number((typeof query !== 'undefined' && query.session) || 0);
+  const withParent = { yes: 'with a parent', no: 'children only', both: 'with or without a parent' }[program.withParent];
+%>
+<section class="page-banner program-banner">
+  <div class="banner-inner split">
+    <div>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span>›</span> <a href="/classes">Classes</a> <span>›</span> <span><%= program.name %></span></nav>
+      <span class="age-badge"><%= program.ageLabel %> · <%= withParent %></span>
+      <h1 data-split><%= program.name %></h1>
+      <p class="banner-text"><%= program.shortText %></p>
+      <a href="#book" class="btn btn-primary btn-large">Choose a class <span class="arrow">↓</span></a>
+    </div>
+    <div class="banner-photo"><img src="<%= program.image || '/img/toddler.jpg' %>" alt="<%= program.name %>"></div>
+  </div>
+  <span class="cloud c1"></span><span class="cloud c2"></span>
+  <svg class="cloud-edge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 80V40c60-30 120-30 180 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 130-30 190 0 50-35 120-35 180 0 60-30 120-30 180 0 40-20 120-20 160 0v40Z"/></svg>
+</section>
+
+<section class="section" id="book">
+  <div class="booking-layout">
+    <div class="booking-steps">
+      <% if (!sessions.length) { %>
+        <div class="empty-box"><img src="/img/bear.jpg" alt="" width="90"><p>No sessions are open for this class right now. <a href="/contact">Contact us</a> to join the waitlist.</p></div>
+      <% } else { %>
+      <h2 class="step-title"><span class="step-num">1</span> Choose location</h2>
+      <div class="chip-row" data-filter="location">
+        <button type="button" class="chip active" data-value="">All</button>
+        <% locs.forEach(l => { %><button type="button" class="chip" data-value="<%= l.id %>">📍 <%= l.name %></button><% }) %>
+      </div>
+
+      <h2 class="step-title"><span class="step-num">2</span> Choose term</h2>
+      <div class="chip-row" data-filter="term">
+        <button type="button" class="chip active" data-value="">All</button>
+        <% terms.forEach(s => { %><button type="button" class="chip" data-value="<%= s.Term.id %>"><%= s.Term.name %> <%= s.Term.year %> · <%= h.fmtDate(s.Term.startDate) %><% if (s.state === 'priority') { %> <span class="pill blue">priority</span><% } %></button><% }) %>
+      </div>
+
+      <h2 class="step-title"><span class="step-num">3</span> Choose a session</h2>
+      <div class="session-list" id="sessionList">
+        <% sessions.forEach(s => { const can = s.seats.left > 0 && s.state !== 'upcoming'; %>
+        <label class="session-option <%= can ? '' : 'disabled' %>" data-location="<%= s.Location.id %>" data-term="<%= s.Term.id %>"
+               data-summary="<%= s.Location.name %> · <%= s.day %> <%= h.fmtTime(s.startTime) %>|<%= s.Term.name %>: <%= h.fmtDate((s.startDate || s.Term.startDate)) %> – <%= h.fmtDate((s.endDate || s.Term.endDate)) %> (<%= s.weeks %> weeks)" data-price="<%= s.price %>">
+          <input type="radio" name="pick" value="<%= s.id %>" <%= can ? '' : 'disabled' %> <%= pre === s.id ? 'checked' : '' %>>
+          <span class="option-day"><b><%= s.day %></b><small><%= h.fmtTime(s.startTime) %> – <%= h.fmtTime(s.endTime) %></small></span>
+          <span class="option-place"><b><%= s.Location.name %></b><small><%= s.Term.name %> · <%= s.weeks %> weeks<% if (s.teacher) { %> · <%= s.teacher %><% } %></small></span>
+          <span class="option-seats"><%- include('../partials/seat-dots', { seats: s.seats }) %><%- include('../partials/seat-pill', { s }) %></span>
+          <span class="option-price"><%= h.money(s.price) %></span>
+        </label>
+        <% if (s.state === 'priority') { %><p class="option-note">Priority booking for current families until <%= h.fmtDate(s.Term.publicStart) %>.</p><% } %>
+        <% if (s.state === 'upcoming') { %><p class="option-note">Booking opens <%= h.fmtDate(s.Term.priorityStart || s.Term.publicStart) %>.</p><% } %>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+
+    <aside class="booking-box" id="bookingBox">
+      <h3>Your booking</h3>
+      <p class="booking-summary" id="bookingSummary"><b><%= program.name %></b><br><span>Pick a session to see details.</span></p>
+      <% if (!user) { %>
+        <p>Please log in or create a free account to book. It only takes a minute.</p>
+        <a class="btn btn-primary btn-block" href="/register?next=<%= encodeURIComponent('/classes/' + program.slug + '#book') %>">Create account</a>
+        <a class="btn btn-outline btn-block" href="/login?next=<%= encodeURIComponent('/classes/' + program.slug + '#book') %>">I already have an account</a>
+      <% } else if (!children.length) { %>
+        <p>Add your child first, then come back to book.</p>
+        <a class="btn btn-primary btn-block" href="/account?tab=children">Add a child</a>
+      <% } else { %>
+      <form action="/cart" method="post" id="bookForm">
+        <input type="hidden" name="sessionId" id="sessionId" value="<%= pre || '' %>">
+        <label class="field"><span>4. Child</span>
+          <select name="childId" required><% children.forEach(c => { %><option value="<%= c.id %>"><%= c.name %> (<%= h.ageText(c.dob) %>)</option><% }) %></select></label>
+        <% if (program.category === 'inperson') { %>
+        <label class="field"><span>Sibling under 2 joins free (optional)</span><input name="sibling" placeholder="Sibling’s name"></label>
+        <% } %>
+        <div class="booking-total"><span>Total</span><b id="bookingPrice">–</b></div>
+        <button class="btn btn-primary btn-block" id="bookBtn" disabled>Add to cart</button>
+        <p class="tiny">Your seat is held for 15 minutes in the cart and confirmed after payment.</p>
+      </form>
+      <a href="/account?tab=children" class="tiny-link">+ Add another child</a>
+      <% } %>
+    </aside>
+  </div>
+</section>
+
+<section class="section soft-bg">
+  <div class="split">
+    <div class="rich-text" data-reveal>
+      <span class="eyebrow">About this class</span>
+      <h2>What happens in class</h2>
+      <% (program.description || '').split(/\n\s*\n/).forEach(par => { %><p><%= par %></p><% }) %>
+    </div>
+    <ul class="feature-list" data-reveal="right">
+      <li><b>Small groups</b><span><%= program.category === 'inperson' ? 'Maximum 6 children per class' : 'Limited places in every group' %></span></li>
+      <li><b>Real French</b><span>Songs, puppets, games and stories</span></li>
+      <li><b>Term booking</b><span>Same day & time every week</span></li>
+      <li><b>Siblings</b><span>Under 2 years join free (1 per family)</span></li>
+    </ul>
+  </div>
+</section>
+
+<% if (others.length) { %>
+<section class="section">
+  <div class="section-head" data-reveal><span class="eyebrow">More classes</span><h2>You might also like</h2></div>
+  <div class="class-grid"><% others.slice(0,3).forEach(p => { %><%- include('../partials/class-card', { p, info: null }) %><% }) %></div>
+</section>
+<% } %>
+<%- include('../partials/reviews') %>
+<%- include('../partials/foot') %>

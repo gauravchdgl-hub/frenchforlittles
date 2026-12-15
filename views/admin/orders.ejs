@@ -1,0 +1,21 @@
+<%- include('top') %>
+<div class="toolbar">
+  <form method="get" class="search"><select name="status"><option value="">All statuses</option><% ['paid','pending','failed','refunded'].forEach(s => { %><option <%= q.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select><button class="btn small light">Filter</button></form>
+</div>
+<section class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Ref</th><th>Parent</th><th>Billing details</th><th>Total</th><th>Method</th><th>Status</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(o => { %><tr>
+    <td><b><%= o.ref %></b></td><td><%= o.User ? o.User.name : '–' %></td>
+    <% let bl = {}; try { bl = JSON.parse(o.billing || '{}'); } catch (e) {} %>
+    <td><% if (bl.parentName) { %><details><summary><%= bl.childName %> (<%= bl.relationship %>)</summary><small>
+      <%= bl.parentName %> · <%= bl.email %> · <%= bl.phone %><br>Child DOB: <%= bl.childDob %><br><%= [bl.suburb, bl.state, bl.postcode, bl.country].filter(Boolean).join(', ') %><br>Heard from: <%= bl.heardFrom %><% if (bl.notes) { %><br>Notes: <%= bl.notes %><% } %></small></details><% } else { %><%= o.Bookings.map(b => b.Child ? b.Child.name : '').join(', ') %><% } %></td>
+    <td><%= h.money(o.total) %></td><td><%= o.provider || '–' %></td>
+    <td><span class="pill <%= { paid: 'green', pending: 'orange', failed: 'red', refunded: 'blue' }[o.status] %>"><%= o.status %></span></td>
+    <td><%= h.fmtDate(o.createdAt) %></td>
+    <td class="actions"><% if (o.status === 'paid' && user.role === 'admin') { %>
+      <form method="post" action="/admin/orders/<%= o.id %>/refund"><label class="mini"><input type="checkbox" name="cancel" checked> cancel seats</label><button class="link danger" data-confirm="Refund <%= h.money(o.total) %> for <%= o.ref %>?">Refund</button></form>
+    <% } %></td>
+  </tr><% }) %>
+  </tbody></table></div></section>
+<%- include('bottom') %>

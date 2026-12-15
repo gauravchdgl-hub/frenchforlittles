@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= typeof title !== 'undefined' ? title + ' | ' : '' %><%= site.siteName %></title>
+<meta name="description" content="<%= typeof description !== 'undefined' && description ? description : 'Play-based French classes for babies, toddlers and children in Sydney.' %>">
+<link rel="canonical" href="<%= appUrl + url %>">
+<meta property="og:title" content="<%= typeof title !== 'undefined' ? title : site.siteName %>">
+<meta property="og:description" content="<%= typeof description !== 'undefined' ? description : '' %>">
+<meta property="og:image" content="<%= appUrl %>/img/hero.jpg">
+<meta name="theme-color" content="#bcd5e8">
+<link rel="icon" href="/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"<%= site.siteName %>","email":"<%= site.email %>","telephone":"<%= site.phone %>","areaServed":"Sydney","url":"<%= appUrl %>","image":"<%= appUrl %>/img/hero.jpg"}</script>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<%- include('header') %>
+<%- include('flash') %>
+<main id="main">

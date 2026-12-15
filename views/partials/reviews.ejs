@@ -1,0 +1,15 @@
+<% if (reviews && reviews.length) { %>
+<section class="section reviews-section">
+  <div class="section-head" data-reveal><span class="eyebrow">Happy families</span><h2>What parents say</h2></div>
+  <div class="review-track" data-reveal>
+    <% reviews.forEach(r => { %>
+      <figure class="review-card">
+        <div class="stars"><%= '★'.repeat(r.rating || 5) %></div>
+        <blockquote>“<%= r.text %>”</blockquote>
+        <figcaption><b><%= r.name %></b><small><%= r.source %> review</small></figcaption>
+      </figure>
+    <% }) %>
+  </div>
+  <% if (site.googleReviewsUrl) { %><p class="center"><a class="btn btn-outline" href="<%= site.googleReviewsUrl %>" target="_blank" rel="noopener">Read all Google reviews</a></p><% } %>
+</section>
+<% } %>

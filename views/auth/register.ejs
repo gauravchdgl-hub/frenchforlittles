@@ -1,0 +1,15 @@
+<%- include('shell-top') %>
+<h1>Create your account</h1>
+<p class="muted">One account for all your children, bookings and receipts.</p>
+<% if (typeof error !== 'undefined') { %><div class="form-error"><%= error %></div><% } %>
+<form action="/register" method="post" class="stack-form">
+  <input type="hidden" name="next" value="<%= next %>">
+  <label class="field"><span>Your name</span><input name="name" required autocomplete="name" value="<%= form.name || '' %>"></label>
+  <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email" value="<%= form.email || '' %>"></label>
+  <label class="field"><span>Mobile</span><input name="phone" autocomplete="tel" value="<%= form.phone || '' %>"></label>
+  <label class="field"><span>Password (min 8 characters)</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <button class="btn btn-primary btn-block">Create account</button>
+</form>
+<p class="auth-links">Already registered? <a href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>">Log in</a></p>
+<%- include('firebase') %>
+<%- include('shell-bottom') %>

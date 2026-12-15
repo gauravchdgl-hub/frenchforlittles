@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<%- include('../partials/page-banner', { heading: 'Before & After School Clubs', sub: 'Fun French clubs that run inside schools – before class from 8:00 AM and after school from 3:00 to 4:00 PM.', crumbs: [['School Clubs']], deco: 'rocket' }) %>
+<section class="section">
+  <div class="class-grid two">
+    <% programs.forEach(p => { %><%- include('../partials/class-card', { p, info: null }) %><% }) %>
+  </div>
+</section>
+<section class="section soft-bg">
+  <div class="section-head" data-reveal><span class="eyebrow">Schools</span><h2>Club timetable by school</h2></div>
+  <%- include('../partials/session-table', { sessions }) %>
+  <div class="note-card" data-reveal>
+    <h3>Want a club at your school?</h3>
+    <p>We work with schools across Sydney. Tell us your school and we’ll get in touch with the principal or P&C.</p>
+    <a href="/contact" class="btn btn-primary">Ask for a club</a>
+  </div>
+</section>
+<%- include('../partials/foot') %>

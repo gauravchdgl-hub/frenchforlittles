@@ -1,0 +1,37 @@
+{
+  "name": "french-for-littles-v1",
+  "version": "1.4.0",
+  "description": "French for Littles v1 \u2013 website, booking, parent dashboard, admin dashboard and REST API",
+  "main": "server.js",
+  "scripts": {
+    "setup": "node setup.js",
+    "setup:reset": "node setup.js --reset",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Gaurav Chadgal \u2013 BhavDeva Tech",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
+    "firebase-admin": "^12.7.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.0",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^10.6.7",
+    "sequelize": "^6.37.3",
+    "stripe": "^16.8.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

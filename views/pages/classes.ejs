@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<%- include('../partials/page-banner', { heading: 'Find a French class', sub: 'Choose a location, age and term. Every in-person class has a maximum of 6 children.', crumbs: [['Classes']] }) %>
+
+<section class="section">
+  <form class="find-bar inline" action="/classes" method="get">
+    <label class="find-field"><span>Location</span>
+      <select name="location" data-autosubmit><option value="">All locations</option><% locations.forEach(l => { %><option value="<%= l.slug %>" <%= q.location === l.slug ? 'selected' : '' %>><%= l.name %></option><% }) %></select></label>
+    <label class="find-field"><span>Class / age</span>
+      <select name="program" data-autosubmit><option value="">All classes</option><% programs.filter(p => p.category !== 'childcare').forEach(p => { %><option value="<%= p.slug %>" <%= q.program === p.slug ? 'selected' : '' %>><%= p.name %> · <%= p.ageLabel %></option><% }) %></select></label>
+    <label class="find-field"><span>Day</span>
+      <select name="day" data-autosubmit><option value="">Any day</option><% h.DAYS.slice(0,6).forEach(d => { %><option <%= q.day === d ? 'selected' : '' %>><%= d %></option><% }) %></select></label>
+    <label class="find-field"><span>Term</span>
+      <select name="term" data-autosubmit><option value="">Any term</option><% terms.forEach(t => { %><option value="<%= t.id %>" <%= String(q.term) === String(t.id) ? 'selected' : '' %>><%= t.name %> <%= t.year %></option><% }) %></select></label>
+    <noscript><button class="btn btn-primary">Filter</button></noscript>
+    <% if (Object.values(q).some(Boolean)) { %><a href="/classes" class="btn btn-outline btn-small">Clear</a><% } %>
+  </form>
+
+  <div class="class-grid compact">
+    <% programs.filter(p => p.category !== 'childcare' && (!q.program || q.program === p.slug)).forEach(p => { %><%- include('../partials/class-card', { p, info: null }) %><% }) %>
+  </div>
+
+  <div class="section-head left"><span class="eyebrow">Timetable</span><h2><%= sessions.length %> class<%= sessions.length === 1 ? '' : 'es' %> found</h2></div>
+  <%- include('../partials/session-table', { sessions }) %>
+</section>
+<%- include('../partials/foot') %>

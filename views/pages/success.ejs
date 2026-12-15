@@ -1,0 +1,12 @@
+<%- include('../partials/head', { bodyClass: 'confetti-page' }) %>
+<section class="section narrow-top">
+  <div class="success-box" data-reveal>
+    <img src="/img/bear.jpg" alt="" class="wave-bear">
+    <h1>Merci! You’re booked 🎉</h1>
+    <% if (order) { %>
+      <p>Your booking reference is <b><%= order.ref %></b>. <%= order.status === 'paid' ? 'A confirmation email is on its way.' : 'We are confirming your payment – this takes a few seconds. Refresh this page or check your email.' %></p>
+      <div class="success-actions"><a href="/account?tab=classes" class="btn btn-primary">See my classes</a><a href="/account/orders/<%= order.ref %>" class="btn btn-outline" target="_blank">Download receipt</a></div>
+    <% } else { %><p>Your booking is being processed.</p><a href="/account" class="btn btn-primary">Go to my account</a><% } %>
+  </div>
+</section>
+<%- include('../partials/foot') %>

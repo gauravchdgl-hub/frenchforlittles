@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<%- include('../partials/page-banner', { heading: 'Say Bonjour!', sub: 'Questions about ages, locations or a trial class? We’d love to hear from you.', crumbs: [['Contact']], deco: 'bear' }) %>
+<section class="section">
+  <div class="split">
+    <div data-reveal>
+      <% if (sent) { %><div class="success-note">Merci! Your message has been sent. We’ll reply soon 🎉</div><% } %>
+      <form class="soft-form" action="/contact" method="post">
+        <div class="form-grid">
+          <label><span>Your name</span><input name="name" required autocomplete="name"></label>
+          <label><span>Phone</span><input name="phone" autocomplete="tel"></label>
+          <label class="full"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+          <label><span>Child’s name</span><input name="childName"></label>
+          <label><span>Child’s date of birth</span><input type="date" name="childDob"></label>
+          <label class="full"><span>Message</span><textarea name="message" rows="5"></textarea></label>
+        </div>
+        <button class="btn btn-primary btn-block">Send message</button>
+      </form>
+    </div>
+    <div class="contact-info" data-reveal="right">
+      <div class="info-card blush"><span>✉️</span><div><b>Email</b><a href="mailto:<%= site.email %>"><%= site.email %></a></div></div>
+      <div class="info-card butter"><span>📞</span><div><b>Phone</b><a href="tel:<%= site.phone.replace(/\s/g,'') %>"><%= site.phone %></a></div></div>
+      <div class="info-card sky"><span>📍</span><div><b>Locations</b><a href="/locations">Erskineville · Potts Point · Paddington · Online</a></div></div>
+      <details class="faq"><summary>Can I try a class first?</summary><p>Yes – send us a message and we’ll find a trial spot for you.</p></details>
+      <details class="faq"><summary>Do siblings pay?</summary><p>Siblings under 2 join free (1 per family) when an older child is enrolled.</p></details>
+      <details class="faq"><summary>What if we miss a class?</summary><p>Let us know – we’ll try to offer a make-up session in another class that week.</p></details>
+    </div>
+  </div>
+</section>
+<%- include('../partials/foot') %>

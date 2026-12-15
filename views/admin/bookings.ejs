@@ -1,0 +1,28 @@
+<%- include('top') %>
+<div class="toolbar">
+  <form method="get" class="search">
+    <select name="term"><option value="">All terms</option><% terms.forEach(t => { %><option value="<%= t.id %>" <%= String(q.term) === String(t.id) ? 'selected' : '' %>><%= t.name %> <%= t.year %></option><% }) %></select>
+    <select name="status"><option value="">Confirmed / cancelled / held</option><% ['confirmed','cancelled','held'].forEach(s => { %><option <%= q.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+    <% if (q.session) { %><input type="hidden" name="session" value="<%= q.session %>"><% } %>
+    <button class="btn small light">Filter</button>
+  </form>
+  <a class="btn light" href="?<%= new URLSearchParams({ ...q, format: 'csv' }).toString() %>">Export CSV</a>
+</div>
+<section class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Ref</th><th>Parent</th><th>Child</th><th>Class</th><th>Term</th><th>Price</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="8" class="muted">No bookings.</td></tr><% } %>
+  <% rows.forEach(b => { const s = b.Session; %><tr>
+    <td><%= b.Order ? b.Order.ref : '–' %></td>
+    <td><b><%= b.User.name %></b><br><small class="muted"><%= b.User.email %> <%= b.User.phone || '' %></small></td>
+    <td><%= b.Child.name %><br><small class="muted"><%= h.ageText(b.Child.dob) %><%= b.sibling ? ' · +' + b.sibling : '' %></small></td>
+    <td><%= s.Program.name %><br><small class="muted"><%= s.Location.name %> · <%= s.day %> <%= h.fmtTime(s.startTime) %></small></td>
+    <td><%= s.Term.name %> <%= s.Term.year %></td>
+    <td><%= h.money(b.price) %></td>
+    <td><span class="pill <%= { confirmed: 'green', cancelled: 'red', held: 'orange' }[b.status] %>"><%= b.status %></span></td>
+    <td class="actions"><% if (b.status !== 'cancelled' && user.role === 'admin') { %>
+      <form method="post" action="/admin/bookings/<%= b.id %>/cancel"><label class="mini"><input type="checkbox" name="notify" checked> email</label><button class="link danger" data-confirm="Cancel this booking and free the seat?">Cancel</button></form>
+    <% } %></td>
+  </tr><% }) %>
+  </tbody></table></div></section>
+<%- include('bottom') %>

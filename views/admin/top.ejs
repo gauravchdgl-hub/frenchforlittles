@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= title %> | Admin · <%= site.siteName %></title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css">
+</head><body>
+<div class="admin-wrap">
+<aside class="admin-side" id="adminSide">
+  <a href="/admin" class="admin-brand"><img src="/img/logo.jpg" alt=""><span><%= site.siteName %><small>Admin</small></span></a>
+  <% const links = [
+    ['/admin','Dashboard'],['/admin/bookings','Bookings'],['/admin/orders','Payments'],
+    ['/admin/sessions','Schedules'],['/admin/programs','Classes'],['/admin/terms','Terms'],['/admin/locations','Locations & Schools'],
+    ['/admin/users','Parents & Staff'],['/admin/children','Children'],['/admin/enquiries','Enquiries'],['/admin/reviews','Testimonials'],['/admin/faqs','Chatbot FAQs'],
+    ['/admin/emails','Email log'],['/admin/settings','Settings']];
+    const here = '/admin' + (path === '/' ? '' : path); %>
+  <nav>
+    <% links.forEach(l => { const on = l[0] === '/admin' ? here === '/admin' : here.startsWith(l[0]); %><a href="<%= l[0] %>" class="<%= on ? 'active' : '' %>"><%= l[1] %><% if (l[1] === 'Settings' && site.childcareActive !== 'true') { %> <em class="pill orange">childcare off</em><% } %></a><% }) %>
+  </nav>
+  <div class="side-foot"><a href="/" target="_blank">View website ↗</a><a href="/logout">Logout</a></div>
+</aside>
+<div class="admin-main">
+  <header class="admin-top">
+    <button class="side-toggle" id="sideToggle" aria-label="Menu">☰</button>
+    <h1><%= title %></h1>
+    <span class="admin-user"><%= user.name %> · <%= user.role %></span>
+  </header>
+  <% if (flash) { %><div class="toast <%= flash.type %>"><%= flash.msg %><button class="toast-close" type="button">×</button></div><% } %>
+  <div class="admin-body">

@@ -1,0 +1,15 @@
+<article class="class-card <%= p.color %>" data-reveal>
+  <a href="/classes/<%= p.slug %>" class="card-photo"><img src="<%= p.image || '/img/toddler.jpg' %>" alt="<%= p.name %> French class" loading="lazy"></a>
+  <div class="card-body">
+    <span class="age-badge"><%= p.ageLabel %></span>
+    <h3><a href="/classes/<%= p.slug %>"><%= p.name %></a></h3>
+    <p><%= p.shortText %></p>
+    <% if (typeof info !== 'undefined' && info) { %>
+      <div class="card-seats">
+        <%- include('seat-dots', { seats: info.seats }) %>
+        <span><%= info.seats.left ? info.seats.left + ' seats left' : 'Full' %> · from <%= h.money(info.from) %></span>
+      </div>
+    <% } %>
+    <a href="/classes/<%= p.slug %>" class="btn btn-outline">View class <span class="arrow">→</span></a>
+  </div>
+</article>
